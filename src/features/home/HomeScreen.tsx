@@ -1,74 +1,34 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Botao from '../../components/Botao';
+import CookieButton from '../../components/CookieButton';
+import { cores, espaco } from '../../theme/theme';
+import { bolachas, ganhoPorToque, type Jogo } from '../jogo';
 
-import Header from '../../componentes/header';
-import type { RootStackParamList } from '../../navigation/types';
+type Props = { jogo: Jogo; onApanhar: () => void; onLoja: () => void; onNovaPartida: () => void };
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
-
-export default function HomeScreen({ navigation }: Props) {
-  const [cookies, setCookies] = useState(0);
-
+export default function HomeScreen({ jogo, onApanhar, onLoja, onNovaPartida }: Props) {
+  const atingiuMeta = jogo.produzidas >= jogo.meta;
   return (
-    <View style={styles.container}>
-      <Header title="CookieClicker" />
-      <View style={styles.game}>
-        <Text style={styles.counter}>{cookies} {cookies === 1 ? 'cookie' : 'cookies'}</Text>
-        <TouchableOpacity
-          activeOpacity={0.65}
-          onPress={() => setCookies((total) => total + 1)}
-        >
-          <Image source={require('../../../assets/cookie.png')} style={styles.cookie} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.shopButton}
-          activeOpacity={0.7}
-          onPress={() => navigation.navigate('Shop')}
-        >
-          <Ionicons name="storefront-outline" size={22} color="#fff8ef" />
-          <Text style={styles.shopLabel}>Loja</Text>
-        </TouchableOpacity>
+    <ScrollView contentContainerStyle={styles.pagina}>
+      <Text style={styles.nome}>{jogo.nome} · {jogo.dificuldade}</Text>
+      <View style={styles.jogo}>
+        <Text style={styles.saldo}>{bolachas(jogo.saldo)}</Text>
+        <Text style={styles.texto}>Ganhas {bolachas(ganhoPorToque(jogo))} por toque</Text>
+        <CookieButton onPress={onApanhar} />
+        <Text style={styles.progresso}>Produção: {jogo.produzidas} / {bolachas(jogo.meta)}</Text>
+        {atingiuMeta && <Text style={styles.progresso}>Meta atingida!</Text>}
+        <Botao titulo="Loja" onPress={onLoja} />
+        {atingiuMeta && <Botao titulo="Nova partida" onPress={onNovaPartida} />}
       </View>
-      <StatusBar style="auto" />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  game: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 24,
-  },
-  counter: {
-    color: '#482e21',
-    fontSize: 32,
-    fontWeight: 'bold',
-  },
-  cookie: {
-    width: 224,
-    height: 224,
-    borderRadius: 112,
-  },
-  shopButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: '#68422e',
-  },
-  shopLabel: {
-    color: '#fff8ef',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
+  pagina: { flexGrow: 1, padding: espaco.grande, backgroundColor: cores.fundo },
+  nome: { color: cores.secundario, fontSize: 16 },
+  jogo: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: espaco.medio, paddingVertical: espaco.medio },
+  saldo: { color: cores.texto, fontWeight: 'bold', fontSize: 34 },
+  texto: { color: cores.secundario, fontSize: 17 },
+  progresso: { color: cores.texto, fontWeight: 'bold', fontSize: 18 },
 });
